@@ -1,5 +1,49 @@
 # Spring PetClinic Sample Application [![Build Status](https://github.com/spring-projects/spring-petclinic/actions/workflows/maven-build.yml/badge.svg)](https://github.com/spring-projects/spring-petclinic/actions/workflows/maven-build.yml)[![Build Status](https://github.com/spring-projects/spring-petclinic/actions/workflows/gradle-build.yml/badge.svg)](https://github.com/spring-projects/spring-petclinic/actions/workflows/gradle-build.yml)
 
+## Visit booking demo
+
+This fork accompanies [Software Architecture Explained](https://guendeti.github.io/projektarbeit-microsite/).
+It adds three booking variants to [Spring PetClinic on Spring Boot 4.2.0](https://github.com/spring-projects/spring-petclinic/tree/3be767b4d6ebde5e331302c546d31a3e6884737c).
+The original controller, form template and persistence model are unchanged.
+The upstream instructions below describe the official project. To run the comparison, clone this fork instead.
+
+```shell
+git clone https://github.com/guendeti/spring-petclinic.git
+cd spring-petclinic
+./mvnw spring-boot:run
+```
+
+Use Java 17 or later. Alternatively, start with `./gradlew bootRun`.
+On Windows use `.\mvnw.cmd` or `.\gradlew.bat`.
+Open a route on [localhost:8080](http://localhost:8080) to book a visit for George Franklin’s cat Leo.
+All routes share the same H2 sample data. Restarting the default application resets it.
+
+| Version | Booking path |
+| --- | --- |
+| Original | `/owners/1/pets/1/visits/new` |
+| Layered | `/layered/owners/1/pets/1/visits/new` |
+| Clean / Hexagonal | `/clean/owners/1/pets/1/visits/new` |
+| Onion | `/onion/owners/1/pets/1/visits/new` |
+
+### Where the date is checked
+
+- **Original** — `VisitController` checks the bound date after loading the owner and pet.
+- **Layered** — `VisitService` checks the date before calling `OwnerRepository`.
+- **Clean / Hexagonal** — `BookVisitInteractor` uses the `VisitStore` port. Both chapters describe the same implementation.
+- **Onion** — `VisitBookingService` loads a `PetOwner` and passes it the reference date. The owner decides whether to accept the visit.
+
+All four reject today. In the original, omitting the date retains tomorrow’s default and submitting an empty field can save a null date in H2. The three variants deliberately reject both requests. Description validation runs at the web boundary. None of the variants guarantees atomicity across the ownership check and the save if ownership changes concurrently.
+
+### Running the checks
+
+Use `./mvnw clean verify` or `./gradlew clean check` for the full build.
+The upstream MySQL and PostgreSQL integration tests need Docker. The booking examples use the default H2 profile.
+
+- `LayeredServiceTests`, `BookVisitInteractorTests` and `PetOwnerTests` exercise the rule without Spring or a database.
+- `VisitVariantControllersTests` checks the forms. `VisitBookingVariantsTests` compares stored rows inside a test transaction.
+- `BookingRequestTests` uses MockMvc and checks H2 after the request, outside a test transaction. Run it alone with `./mvnw -Dtest=BookingRequestTests test`.
+- `ModularityTests` checks package boundaries. `CleanArchitectureTests` checks direct dependencies of the Clean core.
+
 [![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/spring-projects/spring-petclinic) [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&ref=main&repo=7517918)
 
 ## Understanding the Spring Petclinic application with a few diagrams
