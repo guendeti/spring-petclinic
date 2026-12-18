@@ -2,13 +2,13 @@
 
 ## Visit booking demo
 
-This fork accompanies [Software Architecture Explained](https://guendeti.github.io/projektarbeit-microsite/).
+This fork accompanies [Software Architecture Explained](https://software-architecture-explained.github.io/).
 It adds three booking variants to [Spring PetClinic on Spring Boot 4.2.0](https://github.com/spring-projects/spring-petclinic/tree/3be767b4d6ebde5e331302c546d31a3e6884737c).
 The original controller, form template and persistence model are unchanged.
 The upstream instructions below describe the official project. To run the comparison, clone this fork instead.
 
 ```shell
-git clone https://github.com/guendeti/spring-petclinic.git
+git clone https://github.com/software-architecture-explained/spring-petclinic.git
 cd spring-petclinic
 ./mvnw spring-boot:run
 ```
